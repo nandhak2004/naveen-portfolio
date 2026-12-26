@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin | Naveen Digital Partner</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="nav">
+  <a class="logo" href="index.html">Naveen Digital Partner</a>
+  <div><a href="index.html">View website</a> <button id="logoutBtn" class="btn small" hidden>Logout</button></div>
+</header>
+
+<main class="wrap">
+  <form id="loginForm" class="card login">
+    <h2>Admin Login</h2>
+    <label>Username<input id="user" autocomplete="username" required></label>
+    <label>Password<input id="pass" type="password" autocomplete="current-password" required></label>
+    <button class="btn">Login</button>
+    <p id="loginMsg" class="msg error" role="alert"></p>
+    <p class="note">Demo login only. It does not protect your data.</p>
+  </form>
+
+  <div id="dashboard" hidden>
+    <h2>Dashboard</h2>
+    <div class="grid">
+      <div class="card"><p>Total Projects</p><b id="totalProjects" class="stat">0</b></div>
+      <div class="card"><p>Total Categories</p><b id="totalCategories" class="stat">0</b></div>
+    </div>
+
+    <form id="projectForm" class="card" novalidate>
+      <h3 id="formTitle">Add New Project</h3>
+      <label>Project Title<input id="title" maxlength="80" required></label>
+      <label>Project Category<select id="category" required></select></label>
+      <label>Project Description<textarea id="description" rows="3" maxlength="400" required></textarea></label>
+      <label>Upload Image / Video / PDF (max 2 MB)<input id="file" type="file" accept=".jpg,.jpeg,.png,.gif,.webp,.mp4,.webm,.pdf"></label>
+      <div id="filePreview" class="preview" hidden></div>
+      <label>Project URL (optional)<input id="url" type="url" placeholder="https://"></label>
+      <button class="btn">Save Project</button>
+      <button type="button" id="cancelBtn" class="btn outline">Clear form</button>
+      <p id="formMsg" class="msg" role="status"></p>
+      <p class="note">Files are saved only in this browser (LocalStorage, about 5 MB in total). They are not uploaded or hosted online. For large videos, add a URL instead.</p>
+    </form>
+
+    <h3>View Projects</h3>
+    <div id="adminList" class="grid projects"></div>
+  </div>
+</main>
+
+<dialog id="viewer"><button id="closeViewer" class="btn small">Close</button><div id="viewerBody"></div></dialog>
+<script src="app.js"></script>
+</body>
+</html>

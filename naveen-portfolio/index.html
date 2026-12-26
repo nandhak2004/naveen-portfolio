@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Naveen Digital Partner | Digital Marketing Freelancer in Theni</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="nav">
+  <a class="logo" href="#home">Naveen Digital Partner</a>
+  <button id="menuBtn" class="menu-btn" aria-label="Open menu" aria-expanded="false">☰</button>
+  <nav id="menu">
+    <a href="#home">Home</a><a href="#about">About</a><a href="#services">Services</a>
+    <a href="#portfolio">Portfolio</a><a href="#contact">Contact</a>
+    <a class="btn small" href="admin.html">Admin Login</a>
+  </nav>
+</header>
+
+<main>
+<section id="home" class="hero wrap">
+  <div>
+    <h1>Grow Your Business with Smart Digital Marketing</h1>
+    <p>I help businesses build their online presence through SEO, Social Media Marketing, Paid Advertising and Creative Content.</p>
+    <a class="btn" href="#portfolio">View My Projects</a>
+    <a class="btn outline" href="#contact">Contact Me</a>
+  </div>
+  <!-- Profile photo: replace "NK" with <img src="profile.jpg" alt="Naveen Kumar"> -->
+  <div class="avatar" role="img" aria-label="Profile photo placeholder">NK</div>
+</section>
+
+<section id="about" class="wrap">
+  <h2>About Me</h2>
+  <p class="lead">I am Naveen Kumar, a Digital Marketing professional from Theni, Tamil Nadu. I focus on helping businesses improve their online visibility, attract potential customers and grow through digital marketing strategies.</p>
+  <div class="grid">
+    <div class="card"><h3>Education</h3><p>B.Com (Computer Application)</p></div>
+    <div class="card"><h3>Digital Marketing Skills</h3><p>SEO, social media, paid advertising, email campaigns, content writing, design and video.</p></div>
+    <div class="card"><h3>Tools I Use</h3><p>Google Ads, Meta Business Suite, Google Analytics, Search Console, Mailchimp, Canva, CapCut.</p></div>
+    <div class="card"><h3>Career Goals</h3><p>To help local businesses grow online with measurable campaigns and build a trusted digital partner brand.</p></div>
+  </div>
+</section>
+
+<section id="services" class="wrap">
+  <h2>Services</h2>
+  <div id="serviceGrid" class="grid"></div>
+</section>
+
+<section id="portfolio" class="wrap">
+  <h2>Portfolio Projects</h2>
+  <div id="filters" class="filters"></div>
+  <div id="projectGrid" class="grid projects"></div>
+</section>
+
+<section id="contact" class="wrap contact">
+  <div>
+    <h2>Contact</h2>
+    <p>Tell me about your business and what you want to improve.</p>
+    <!-- Edit these three links with your real details -->
+    <p><a href="https://wa.me/910000000000" target="_blank" rel="noopener">WhatsApp</a></p>
+    <p><a href="mailto:yourname@example.com">Email</a></p>
+    <p><a href="https://www.linkedin.com/in/your-profile" target="_blank" rel="noopener">LinkedIn</a></p>
+  </div>
+  <form id="contactForm" class="card" novalidate>
+    <label>Name<input name="name" required></label>
+    <label>Email<input name="email" type="email" required></label>
+    <label>Subject<input name="subject" required></label>
+    <label>Message<textarea name="message" rows="4" required></textarea></label>
+    <button class="btn">Submit</button>
+    <p id="contactMsg" class="msg" role="status"></p>
+  </form>
+</section>
+</main>
+
+<footer>
+  <strong>Naveen Digital Partner</strong>
+  <p><a href="#home">Home</a> <a href="#about">About</a> <a href="#services">Services</a> <a href="#portfolio">Portfolio</a> <a href="#contact">Contact</a></p>
+  <!-- Edit social links -->
+  <p><a href="https://www.instagram.com/your-profile" target="_blank" rel="noopener">Instagram</a> <a href="https://www.facebook.com/your-page" target="_blank" rel="noopener">Facebook</a> <a href="https://www.linkedin.com/in/your-profile" target="_blank" rel="noopener">LinkedIn</a></p>
+  <p>© <span id="year"></span> Naveen Digital Partner, Theni, Tamil Nadu, India</p>
+</footer>
+
+<dialog id="viewer"><button id="closeViewer" class="btn small">Close</button><div id="viewerBody"></div></dialog>
+<script src="app.js"></script>
+</body>
+</html>
