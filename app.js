@@ -1,6 +1,9 @@
-/* Naveen Digital Partner - shared script for index.html and admin.html */
-const KEY = 'ndp_projects';
-const MAX_SIZE = 2 * 1024 * 1024; // 2 MB per file
+/* Naveen Digital Partner - Connected with Supabase Database */
+const SUPABASE_URL = 'https://supabase.co';
+const SUPABASE_KEY = 'sb_publishable_uDXjkHA5i1yhTC4dCHvnaQ_lgj2AnMK';
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const MAX_SIZE = 2 * 1024 * 1024;
 const CATEGORIES = ['Canva Designs','Video Editing','SEO Projects','Social Media Marketing','Google Ads','Meta Ads','Email Marketing','Wordpress'];
 const SERVICES = [
   ['🔍','SEO','Improve your search ranking with keyword, on-page and technical work.'],
@@ -15,26 +18,40 @@ const SERVICES = [
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-/* ---------- Storage ---------- */
-function getProjects() {
+let cachedProjects = [];
+
+async function fetchProjects() {
   try {
-    const saved = localStorage.getItem(KEY);
-    if (saved !== null) return JSON.parse(saved);
-  } catch (e) { console.warn('Could not read saved projects', e); }
-  // Sample entries shown until you save your own changes
-  return [
+    const { data, error } = await db
+      .from('projects')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+
+    if (data && data.length > 0) {
+      cachedProjects = data.map(row => ({
+        id: String(row.id),
+        title: row.title || '',
+        category: row.category || '',
+        description: row.description || '',
+        url: row.project_link || '',
+        file: row.file || null
+      }));
+      return cachedProjects;
+    }
+  } catch (e) {
+    console.warn('Could not load from Supabase', e);
+  }
+
+  cachedProjects = [
     ['s1','Sample: Festival Offer Poster','Canva Designs','A demo poster concept for a local shop.'],
     ['s2','Sample: Local SEO Plan','SEO Projects','A demo keyword and Google Business Profile plan.'],
     ['s3','Sample: Instagram Calendar','Social Media Marketing','A demo monthly content calendar.']
   ].map(([id,title,category,description]) => ({id,title,category,description,url:'',file:null}));
-}
-function saveProjects(list) {
-  try { localStorage.setItem(KEY, JSON.stringify(list)); return true; }
-  catch (e) { return false; } // storage full or blocked
+  return cachedProjects;
 }
 
-/* ---------- Previews ---------- */
-// PDFs display more reliably from a Blob URL than a data URL
 const blobCache = {};
 function blobURL(data) {
   if (!blobCache[data]) {
@@ -46,11 +63,11 @@ function blobURL(data) {
 function media(p, full) {
   const f = p.file;
   if (!f) return esc(p.category);
-  if (f.type.startsWith('image/')) return `<img src="${esc(f.data)}" alt="${esc(p.title)}">`;
-  if (f.type.startsWith('video/')) return `<video src="${esc(f.data)}" controls preload="metadata"></video>`;
+  if (f.type.startsWith('image/')) return <img src="${esc(f.data)}" alt="${esc(p.title)}">;
+  if (f.type.startsWith('video/')) return <video src="${esc(f.data)}" controls preload="metadata"></video>;
   const src = blobURL(f.data);
-  return `<iframe src="${src}" title="${esc(p.title)}"></iframe>` +
-    (full ? `<p><a href="${src}" download="${esc(f.name)}">Download PDF</a></p>` : '');
+  return <iframe src="${src}" title="${esc(p.title)}"></iframe> +
+    (full ? <p><a href="${src}" download="${esc(f.name)}">Download PDF</a></p> : '');
 }
 const safeURL = u => /^https?:\/\//i.test(u);
 function card(p, admin) {
@@ -61,35 +78,35 @@ function card(p, admin) {
     <button class="btn small danger" data-act="delete" data-id="${esc(p.id)}">Delete</button>` : ''}</article>`;
 }
 function viewProject(id) {
-  const p = getProjects().find(x => x.id === id);
+  const p = cachedProjects.find(x => x.id === id);
   if (!p) return;
   $('viewerBody').innerHTML = `<h3>${esc(p.title)}</h3><span class="tag">${esc(p.category)}</span>
     ${p.file ? media(p, true) : ''}<p>${esc(p.description)}</p>
-    ${safeURL(p.url) ? `<a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener">Open project link</a>` : ''}`;
+    ${safeURL(p.url) ? <a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener">Open project link</a> : ''}`;
   $('viewer').showModal();
 }
 $('closeViewer').onclick = () => $('viewer').close();
-$('viewer').addEventListener('close', () => $('viewerBody').innerHTML = ''); // stops video
+$('viewer').addEventListener('close', () => $('viewerBody').innerHTML = '');
 
-/* ---------- Public page ---------- */
-function initPublic() {
+async function initPublic() {
   let active = 'All Projects';
   $('year').textContent = new Date().getFullYear();
   $('serviceGrid').innerHTML = SERVICES.map(([i,t,d]) =>
-    `<div class="card"><div class="icon">${i}</div><h3>${t}</h3><p>${d}</p></div>`).join('');
+    <div class="card"><div class="icon">${i}</div><h3>${t}</h3><p>${d}</p></div>).join('');
+
+  $('projectGrid').innerHTML = '<p>Loading projects...</p>';
+  await fetchProjects();
 
   function render() {
     $('filters').innerHTML = ['All Projects', ...CATEGORIES].map(c =>
-      `<button class="btn small ${c === active ? '' : 'outline'}" aria-pressed="${c === active}">${c}</button>`).join('');
-    const list = getProjects().filter(p => active === 'All Projects' || p.category === active);
+      <button class="btn small ${c === active ? '' : 'outline'}" aria-pressed="${c === active}">${c}</button>).join('');
+    const list = cachedProjects.filter(p => active === 'All Projects' || p.category === active);
     $('projectGrid').innerHTML = list.map(p => card(p)).join('') || '<p>No projects in this category yet.</p>';
   }
   $('filters').onclick = e => { if (e.target.matches('button')) { active = e.target.textContent; render(); } };
   $('projectGrid').onclick = e => { if (e.target.dataset.act === 'view') viewProject(e.target.dataset.id); };
-  window.addEventListener('storage', render); // refresh when admin tab saves
   render();
 
-  // Mobile navigation
   const toggle = open => {
     $('menu').classList.toggle('open', open);
     $('menuBtn').setAttribute('aria-expanded', open);
@@ -97,7 +114,6 @@ function initPublic() {
   $('menuBtn').onclick = () => toggle(!$('menu').classList.contains('open'));
   $('menu').onclick = e => { if (e.target.matches('a')) toggle(false); };
 
-  // Contact form (demo only: nothing is sent)
   $('contactForm').onsubmit = e => {
     e.preventDefault();
     const form = e.target, msg = $('contactMsg');
@@ -110,18 +126,18 @@ function initPublic() {
   };
 }
 
-/* ---------- Admin page ---------- */
 function initAdmin() {
   let editId = null, fileData = null, reading = false;
   const note = (text, bad) => { $('formMsg').textContent = text; $('formMsg').className = 'msg' + (bad ? ' error' : ''); };
-  $('category').innerHTML = '<option value="">Choose a category</option>' + CATEGORIES.map(c => `<option>${c}</option>`).join('');
+  $('category').innerHTML = '<option value="">Choose a category</option>' + CATEGORIES.map(c => <option>${c}</option>).join('');
 
   function showPreview() {
     $('filePreview').hidden = !fileData;
     $('filePreview').innerHTML = fileData ? media({title:'Preview', file:fileData}, false) : '';
   }
-  function render() {
-    const list = getProjects();
+  async function render() {
+    $('adminList').innerHTML = '<p>Loading projects...</p>';
+    const list = await fetchProjects();
     $('totalProjects').textContent = list.length;
     $('totalCategories').textContent = CATEGORIES.length;
     $('adminList').innerHTML = list.map(p => card(p, true)).join('') || '<p>No projects yet. Add one above.</p>';
@@ -130,7 +146,6 @@ function initAdmin() {
     $('projectForm').reset(); editId = fileData = null; reading = false;
     $('formTitle').textContent = 'Add New Project'; showPreview(); note('');
   }
-  // Demo login (credentials are visible in this file; not real security)
   function showDashboard(on) {
     $('loginForm').hidden = on; $('dashboard').hidden = $('logoutBtn').hidden = !on;
     if (on) render();
@@ -143,7 +158,6 @@ function initAdmin() {
   };
   $('logoutBtn').onclick = () => { sessionStorage.removeItem('ndp_admin'); resetForm(); showDashboard(false); };
 
-  // File validation and preview
   $('file').onchange = e => {
     const f = e.target.files[0];
     if (!f) return;
@@ -160,42 +174,36 @@ function initAdmin() {
     reader.readAsDataURL(f);
   };
 
-  // Add or update
-  $('projectForm').onsubmit = e => {
+  $('projectForm').onsubmit = async e => {
     e.preventDefault();
-    const p = {id: editId || 'p' + Date.now(), title:$('title').value.trim(), category:$('category').value,
-      description:$('description').value.trim(), url:$('url').value.trim(), file:fileData};
+    const title = $('title').value.trim();
+    const category = $('category').value;
+    const description = $('description').value.trim();
+    const url = $('url').value.trim();
+
     if (reading) return note('The file is still loading. Try again in a moment.', true);
-    if (!p.title || !p.category || !p.description) return note('Enter a title, category and description.', true);
-    if (p.url && !safeURL(p.url)) return note('The URL must start with http:// or https://', true);
-    const list = getProjects();
-    const i = list.findIndex(x => x.id === p.id);
-    if (i >= 0) list[i] = p; else list.unshift(p);
-    if (!saveProjects(list)) return note('Not saved: browser storage is full or blocked. Delete a project or use a smaller file.', true);
-    resetForm(); render(); note('Project saved in this browser.');
+    if (!title || !category || !description) return note('Enter a title, category and description.', true);
+    if (url && !safeURL(url)) return note('The URL must start with http:// or https://', true);
+
+    note('Saving to database...');
+    const payload = { title, category, description, project_link: url, file: fileData };
+
+    let error;
+    if (editId && !String(editId).startsWith('s')) {
+      ({ error } = await db.from('projects').update(payload).eq('id', editId));
+    } else {
+      ({ error } = await db.from('projects').insert([payload]));
+    }
+
+    if (error) return note('Error saving: ' + error.message, true);
+    resetForm();
+    await render();
+    note('Project saved! It is now visible on both Phone and PC.');
   };
   $('cancelBtn').onclick = resetForm;
 
-  // View, edit, delete
-  $('adminList').onclick = e => {
+  $('adminList').onclick = async e => {
     const {act, id} = e.target.dataset;
     if (act === 'view') viewProject(id);
     if (act === 'delete' && confirm('Delete this project?')) {
-      if (!saveProjects(getProjects().filter(p => p.id !== id))) return alert('Could not delete: storage is blocked.');
-      if (editId === id) resetForm();
-      render();
-    }
-    if (act === 'edit') {
-      const p = getProjects().find(x => x.id === id);
-      resetForm(); editId = id;
-      ['title','category','description','url'].forEach(k => $(k).value = p[k]);
-      fileData = p.file; showPreview();
-      $('formTitle').textContent = 'Edit Project';
-      note('Choose a new file only if you want to replace the current one.');
-      $('projectForm').scrollIntoView();
-    }
-  };
-  showDashboard(sessionStorage.getItem('ndp_admin') === '1');
-}
-
-if ($('dashboard')) initAdmin(); else initPublic();
+      if (String(id).startsWith('s')) return alert('Sample projects will disappear automatically once you add your first real project.');
